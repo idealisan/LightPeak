@@ -240,6 +240,10 @@
   <strong>不做导入：</strong>删除「从剪贴板导入节点 / 分享链接」「粘贴订阅内容」「粘贴订阅地址」等入口，以及旧 JSON 文件读取逻辑。内测阶段用户需从头添加数据。
 </div>
 
+<div class="note">
+  <strong>更新（2026-12-07，经用户确认）：</strong>恢复服务器列表菜单的「从剪贴板导入节点 / 分享链接」。导入复用 <code>Gobridge.parseSubscription</code> / <code>parseShareLink</code>，节点写入「未分组」（<code>subscriptionId</code> 留空），因此始终可见；订阅页的「粘贴订阅地址」保持现状。原「不做导入」的决定仅保留作历史记录。
+</div>
+
 <h2>7. 分阶段实施计划</h2>
 <table>
   <tr><th>阶段</th><th>内容</th><th>验收标准</th><th>风险</th></tr>

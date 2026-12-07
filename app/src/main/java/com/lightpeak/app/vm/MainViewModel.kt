@@ -446,6 +446,62 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Import clipboard text as nodes: a share link, multiple share links, or a
+     * Base64 subscription body. Imported nodes go to the "ungrouped" group
+     * (subscriptionId left blank), which is always visible in the server list.
+     */
+    fun importText(text: String) {
+        if (text.isBlank()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val parser = Json { ignoreUnknownKeys = true }
+            val imported = try {
+                parser.decodeFromString<List<ServerConfig>>(Gobridge.parseSubscription(text))
+            } catch (e: Exception) {
+                try {
+                    listOf(parser.decodeFromString<ServerConfig>(Gobridge.parseShareLink(text.trim())))
+                } catch (e2: Exception) {
+                    // Both parsers failed: report to the log instead of throwing
+                    // from a Compose onClick.
+                    withContext(Dispatchers.Main) {
+                        appendLog("导入失败：${e2.message ?: e.message ?: "无法识别的内容"}")
+                    }
+                    return@launch
+                }
+            }
+            // Go assigns fresh ids; keep a Kotlin fallback so no blank id is persisted.
+            val normalized = imported.map {
+                it.copy(id = it.id.ifBlank { newId() }, subscriptionId = "")
+            }
+            val result = withWriteLock {
+                val fresh = freshConfig()
+                val activeId = if (fresh.activeId.isEmpty()) {
+                    normalized.firstOrNull()?.id ?: ""
+                } else {
+                    fresh.activeId
+                }
+                runWrites(
+                    { normalized.forEach { repository.upsertServer(it) }; Result.success(Unit) },
+                    { repository.setActive(activeId) },
+                )
+            }
+            withContext(Dispatchers.Main) {
+                handleWriteResult(result)
+                if (result.isSuccess) {
+                    appendLog("从剪贴板导入 ${normalized.size} 个节点")
+                    // Retry an enable that previously failed on an empty list,
+                    // without disturbing a connection that is already up.
+                    val g = _config.value.global
+                    if ((g.tunEnabled || g.proxyEnabled) &&
+                        !VpnState.connected.value && !VpnState.proxyConnected.value
+                    ) {
+                        applyServiceFlagsFromDb()
+                    }
+                }
+            }
+        }
+    }
+
     fun removeServer(id: String) {
         write {
             val current = freshConfig()

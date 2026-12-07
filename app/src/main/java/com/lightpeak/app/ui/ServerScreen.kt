@@ -89,6 +89,11 @@ fun ServerScreen(
                     add(MenuActionSpec("一键测速（全部 ${visibleServers.size} 个节点）") {
                         scope.launch { vm.testServers(visibleServers) }
                     })
+                    add(MenuActionSpec("从剪贴板导入节点 / 分享链接") {
+                        clipboard.getText()?.text?.let { text ->
+                            if (text.isNotBlank()) vm.importText(text)
+                        }
+                    })
                     // Editing the active node is done via the row's trailing
                     // chevron, not this menu. Test/share/delete of a single
                     // node live in the row's swipe menu.
