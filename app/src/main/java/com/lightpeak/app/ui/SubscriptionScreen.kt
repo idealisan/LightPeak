@@ -37,12 +37,11 @@ fun SubscriptionScreen(
     val clipboard = LocalClipboardManager.current
     val scanQr = rememberQrScanAction(
         onDecoded = { text ->
-            if (text.startsWith("http://", ignoreCase = true) ||
-                text.startsWith("https://", ignoreCase = true)
-            ) {
+            // 订阅拉取后端只接受 https（见 Gobridge 的订阅地址校验）。
+            if (text.startsWith("https://", ignoreCase = true)) {
                 vm.addSubscription("新订阅", text)
             } else {
-                vm.appendLog("二维码不是订阅地址，请在服务器页扫描节点二维码")
+                vm.appendLog("二维码不是 https 订阅地址，请在服务器页扫描节点二维码")
             }
         },
         onPermissionDenied = { vm.appendLog("相机权限未授予，无法扫描二维码") },

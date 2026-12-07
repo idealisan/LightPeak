@@ -52,9 +52,9 @@ fun ServerScreen(
     val clipboard = LocalClipboardManager.current
     val scanQr = rememberQrScanAction(
         onDecoded = { text ->
-            if (text.startsWith("http://", ignoreCase = true) ||
-                text.startsWith("https://", ignoreCase = true)
-            ) {
+            // 订阅拉取后端只接受 https，因此 https 一定是订阅地址；
+            // http:// 可能是 HTTP 代理节点的分享链接，交给 importText 解析。
+            if (text.startsWith("https://", ignoreCase = true)) {
                 vm.appendLog("这是订阅地址，请在订阅页扫描")
             } else {
                 vm.importText(text)

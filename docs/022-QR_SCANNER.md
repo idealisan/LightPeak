@@ -27,11 +27,11 @@
   - 只识别二维码（`ScanOptions.QR_CODE`），关闭提示音，不锁定方向。
 - `ServerScreen.kt`
   - 菜单项「扫描二维码导入节点」。
-  - 扫码结果若以 `http://` / `https://` 开头，提示去订阅页扫描；否则复用 `vm.importText`，与「从剪贴板导入」完全同一条解析链（`Gobridge.parseSubscription` / `parseShareLink`）。
+  - 扫码结果若以 `https://` 开头，提示去订阅页扫描；其余全部复用 `vm.importText`，与「从剪贴板导入」完全同一条解析链（`Gobridge.parseSubscription` / `parseShareLink`）。`http://` 不当作订阅地址，因为 `http` 代理节点的分享链接也是 `http://`。
   - 节点进入「未分组」，配合「未分组强制勾选」保证导入后立即可见。
 - `SubscriptionScreen.kt`
   - 菜单项「扫描二维码添加订阅」。
-  - 扫码结果要求是 `http://` / `https://` 地址，复用 `vm.addSubscription("新订阅", url)`；非订阅地址只写日志提示，不写入垃圾订阅。
+  - 扫码结果要求是 `https://` 地址（订阅拉取后端只接受 https），复用 `vm.addSubscription("新订阅", url)`；其他内容只写日志提示，不写入垃圾订阅。
 - `AndroidManifest.xml`
   - 声明 `CAMERA` 权限；`uses-feature` 的 camera / autofocus 均设为 `required="false"`，没有摄像头的设备仍可安装并通过剪贴板导入。
 
@@ -41,7 +41,8 @@
 2. 拒绝权限时不崩溃，日志记录「相机权限未授予，无法扫描二维码」。
 3. 已授权后再次扫描不再重复申请权限。
 4. 服务器页扫码复用 `importText`，导入节点进入「未分组」并保持可见。
-5. 订阅页扫码只接受 http(s) 订阅地址，避免把节点分享链接误存成订阅。
+5. 订阅页扫码只接受 `https://` 订阅地址（与后端校验一致），避免把节点分享链接或不可用的 http 订阅误存成订阅。
+6. 服务器页扫码不误判 `http://` 的 HTTP 代理节点分享链接。
 6. 没有摄像头的设备不因 `uses-feature` 被应用市场过滤。
 
 ## 验证记录（2026-12-07）
