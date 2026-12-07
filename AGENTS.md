@@ -46,6 +46,7 @@
 - 遵循 Apple HIG：Large Title、分组列表、iOS Switch、44pt 触控目标、`sp` 字体缩放（Dynamic Type）、深色模式、安全区与横竖屏。
 - SF Pro / SF Symbols 不可直接分发：使用库自带的 `CupertinoIcons` 矢量图标，保持单色与 filled 选中态。
 - `CupertinoScaffold` 已提供顶栏/底栏的模糊与半透明效果（近似 Liquid Glass），不要自己再套一层。
+- **二维码扫描页例外**：使用第三方 `zxing-android-embedded` 的 `CaptureActivity`（原生相机预览 + 取景框），不套 compose-cupertino；入口、菜单和结果提示仍使用 Cupertino 组件。**相机权限只在用户首次点击「扫描二维码…」时申请**，不要改到启动时或页面打开时申请。
 - 信息架构对齐 sun-ray GUI，底部导航为四个 tab（日志入口见上条例外），不另起一套布局。
 
 ## AVD 交互：用布局参数定位，不要看图找坐标
