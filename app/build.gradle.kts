@@ -102,6 +102,11 @@ dependencies {
     // iOS 风格组件库（活跃 fork；POM 声明 Kotlin 2.2.10 / JetBrains Compose 1.9.3，见 libs.versions.toml）
     implementation(libs.cupertino)
 
+    // 二维码扫描：成熟的 ZXing Android Embedded，自带相机预览与解码；
+    // 相机权限在首次打开扫描页前由应用层申请。
+    implementation(libs.zxing.embedded)
+    implementation(libs.zxing.core)
+
     // xray-core engine built by gomobile; see gobridge/.
     val xrayAar = if (buildAbi == "x86_64") "libs/xray-x86_64.aar" else "libs/xray.aar"
     implementation(files(xrayAar))

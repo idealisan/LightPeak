@@ -29,6 +29,7 @@ xray-core（预构建 AAR，含 sun-ray 的补丁：geo 资产内存注入 + all
 - `VpnService` 接管全局流量；本应用通过 `addDisallowedApplication` 绕过隧道，避免回环
 - 13 种出站协议（vless / vmess / trojan / shadowsocks / socks / http / wireguard / hysteria / masque / freedom / blackhole / dns / loopback），传输层 tcp / ws / grpc / httpupgrade，TLS / REALITY
 - CN / 广告分流、DNS 预设、策略规则、订阅导入、分享链接解析
+- 从剪贴板或二维码导入节点与订阅（扫描使用 ZXing，相机权限仅在首次扫码时申请）
 - 实时流量统计与内核日志面板
 
 ## 构建
@@ -117,4 +118,4 @@ adb shell ip addr show | grep 10.111
 ## 待办（TODO）
 
 - 补齐桌面客户端的完整节点测速（临时内核代理内测速）、排序、导入/导出配置。
-- 支持**扫描二维码导入服务器与订阅**。目前依赖剪贴板/手动粘贴；二维码路径暂不实现（模拟器上不方便测试，需求也不迫切），后续接入时应复用现有的 `parseShareLink` / `parseSubscription` 解析链，避免重复实现。
+- 二维码导入已实现（见 [docs/022-QR_SCANNER.md](docs/022-QR_SCANNER.md)）；后续如需识别条形码或提升弱光识别率，再评估扩展 `ScanOptions` 的格式列表。

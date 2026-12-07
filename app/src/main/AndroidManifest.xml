@@ -7,6 +7,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 二维码扫描：权限在用户首次打开扫描页时申请，不在启动时申请。 -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <!-- Needed to enumerate every installed app (including system / no-GUI apps) for APP-based routing. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 

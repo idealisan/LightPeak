@@ -50,6 +50,18 @@ fun ServerScreen(
         servers.filter { it.groupId() in visibleGroups }
     }
     val clipboard = LocalClipboardManager.current
+    val scanQr = rememberQrScanAction(
+        onDecoded = { text ->
+            if (text.startsWith("http://", ignoreCase = true) ||
+                text.startsWith("https://", ignoreCase = true)
+            ) {
+                vm.appendLog("这是订阅地址，请在订阅页扫描")
+            } else {
+                vm.importText(text)
+            }
+        },
+        onPermissionDenied = { vm.appendLog("相机权限未授予，无法扫描二维码") },
+    )
     var selectionMode by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     val testStates by vm.testStates.collectAsState()
@@ -94,6 +106,7 @@ fun ServerScreen(
                             if (text.isNotBlank()) vm.importText(text)
                         }
                     })
+                    add(MenuActionSpec("扫描二维码导入节点") { scanQr() })
                     // Editing the active node is done via the row's trailing
                     // chevron, not this menu. Test/share/delete of a single
                     // node live in the row's swipe menu.

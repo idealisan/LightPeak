@@ -35,6 +35,18 @@ fun SubscriptionScreen(
     val config by vm.config.collectAsState()
     val subscriptions = config.subscriptions
     val clipboard = LocalClipboardManager.current
+    val scanQr = rememberQrScanAction(
+        onDecoded = { text ->
+            if (text.startsWith("http://", ignoreCase = true) ||
+                text.startsWith("https://", ignoreCase = true)
+            ) {
+                vm.addSubscription("新订阅", text)
+            } else {
+                vm.appendLog("二维码不是订阅地址，请在服务器页扫描节点二维码")
+            }
+        },
+        onPermissionDenied = { vm.appendLog("相机权限未授予，无法扫描二维码") },
+    )
     var selectionMode by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
@@ -64,6 +76,7 @@ fun SubscriptionScreen(
                         selectedIds = emptySet()
                     })
                     add(MenuActionSpec("更新全部订阅") { vm.refreshAllSubscriptions() })
+                    add(MenuActionSpec("扫描二维码添加订阅") { scanQr() })
                     add(MenuActionSpec("粘贴订阅地址") {
                         clipboard.getText()?.text?.let { text ->
                             if (text.isNotBlank()) vm.addSubscription("新订阅", text.trim())

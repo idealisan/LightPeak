@@ -14,6 +14,9 @@ room = "2.7.1"
 # KSP 版本前缀必须与 Kotlin 编译器版本一致（Kotlin 2.2.10 -> KSP 2.2.10-2.0.2）。
 ksp = "2.2.10-2.0.2"
 androidxTestCore = "1.7.0"
+# 二维码扫描：ZXing Android Embedded（CaptureActivity 自带取景/闪光灯），解码核心单独升到最新 3.5.x。
+zxingEmbedded = "4.3.0"
+zxingCore = "3.5.3"
 # 4.14.1 支持 API 21~35，可在 JDK 17 下跑；4.16+ 跑 API 36 需要 JDK 21。
 robolectric = "4.14.1"
 
@@ -35,6 +38,8 @@ androidx-room-compiler = { group = "androidx.room", name = "room-compiler", vers
 androidx-room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTestCore" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+zxing-embedded = { group = "com.journeyapps", name = "zxing-android-embedded", version.ref = "zxingEmbedded" }
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxingCore" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
