@@ -59,6 +59,7 @@ fun GlobalScreen(
     var portError by remember { mutableStateOf<String?>(null) }
     var showPortDialog by remember { mutableStateOf(false) }
     var showLanAlert by remember { mutableStateOf(false) }
+    var showTileHelp by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val localIp = rememberLocalIpv4()
@@ -186,6 +187,16 @@ fun GlobalScreen(
             )
         }
 
+        section(title = { CupertinoText("控制中心".sectionTitle()) }) {
+            actionRow("添加「VPN 开关」到控制中心") {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    requestVpnTile(context) { message -> vm.appendLog(message) }
+                } else {
+                    showTileHelp = true
+                }
+            }
+        }
+
         section(title = { CupertinoText("日志".sectionTitle()) }) {
             link(
                 onClick = { onNavigate("logs") },
@@ -207,6 +218,21 @@ fun GlobalScreen(
                     vm.setAllowLan(true)
                     showLanAlert = false
                 }) { CupertinoText("确定") }
+            },
+        )
+    }
+
+    if (showTileHelp) {
+        CupertinoAlertDialog(
+            onDismissRequest = { showTileHelp = false },
+            title = { CupertinoText("手动添加 VPN 开关") },
+            message = {
+                CupertinoText(
+                    "当前 Android 版本不支持从应用内自动添加。请下拉打开控制中心，点「编辑」，把「LightPeak VPN」拖到快捷开关区域。",
+                )
+            },
+            buttons = {
+                default(onClick = { showTileHelp = false }) { CupertinoText("好") }
             },
         )
     }

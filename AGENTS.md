@@ -37,6 +37,7 @@
 - 绝不读写用户的真实配置；Android 配置只保存在 app-private 的 `databases/` 下（见下条 Room 说明），测试使用独立临时目录。
 - 配置保存在 app-private `databases/lightpeak.db`（Room/SQLite），不读写用户真实配置，不做 `.bak` 备份；`ConfigRepository` 所有写方法返回 `Result`，失败必须上报 UI，禁止静默吞错。内测阶段采用 `fallbackToDestructiveMigration(dropAllTables=true)`，DB 损坏/版本冲突时重建，不做迁移（用户已决定，内测允许丢数据从头开始）。
 - 分享链接与订阅内容含明文凭据，按密码对待。
+- 控制中心 VPN 快捷开关（`VpnTileService`）**只允许切换 `global.tunEnabled`**，必须与应用内开关共用 `ServiceController`；禁止借快捷开关改动其它配置（如速度通知、端口代理）。详见 `docs/024-QUICK_SETTINGS_TILE.md`。
 
 ## UI 硬规则：严格复刻 iOS 风格
 

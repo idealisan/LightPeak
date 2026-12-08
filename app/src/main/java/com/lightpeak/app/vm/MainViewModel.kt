@@ -2,8 +2,6 @@ package com.lightpeak.app.vm
 
 import android.app.Application
 import android.net.VpnService
-import android.content.Intent
-import android.os.Build
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
@@ -19,7 +17,7 @@ import com.lightpeak.app.data.defaultServer
 import com.lightpeak.app.data.newId
 import com.lightpeak.app.data.SubscriptionConfig
 import com.lightpeak.app.data.UNGROUPED_GROUP
-import com.lightpeak.app.vpn.LightPeakVpnService
+import com.lightpeak.app.vpn.ServiceController
 import com.lightpeak.app.vpn.VpnState
 import com.lightpeak.app.vpn.XrayController
 import gobridge.Gobridge
@@ -355,35 +353,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * 服务不再在主线程读 DB，也不会读到写之前的旧开关。
      */
     private suspend fun applyServiceFlagsFromDb() {
-        val cfg = freshConfig()
-        val g = cfg.global
-        val action = when {
-            !g.speedNotification && !g.tunEnabled && !g.proxyEnabled -> {
-                LightPeakVpnService.ACTION_STOP
-            }
-            g.speedNotification && !g.tunEnabled &&
-                !VpnState.connected.value && !VpnState.proxyConnected.value &&
-                !g.proxyEnabled -> {
-                // Only speed notification is on, nothing to actually run: don't start the service.
-                // tunEnabled MUST be excluded: VpnState.connected only flips after the service
-                // starts, so including it would deadlock "enable VPN" when speed notify is on.
-                return
-            }
-            else -> LightPeakVpnService.ACTION_RESTART
-        }
-        val intent = Intent(getApplication(), LightPeakVpnService::class.java).apply {
-            this.action = action
-            putExtra(LightPeakVpnService.EXTRA_CONFIG_JSON, jsonFull.encodeToString(cfg))
-        }
-        // ACTION_STOP never calls startForeground(), so it must not be sent via
-        // startForegroundService(): Android 8+ kills the process when a
-        // foreground service fails to call startForeground() within 5s.
-        val needsForeground = action != LightPeakVpnService.ACTION_STOP
-        if (needsForeground && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            getApplication<Application>().startForegroundService(intent)
-        } else {
-            getApplication<Application>().startService(intent)
-        }
+        ServiceController.apply(getApplication(), freshConfig())
     }
 
     fun setVpnEnabled(enabled: Boolean) {
