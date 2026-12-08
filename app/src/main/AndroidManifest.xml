@@ -20,14 +20,14 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="LightPeak"
+        android:label="${appLabel}"
         android:supportsRtl="true"
         android:theme="@style/LightPeakTheme">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="LightPeak"
+            android:label="${appLabel}"
             android:theme="@style/LightPeakTheme"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

@@ -14,16 +14,33 @@ require(buildAbi in supportedAbis) {
     "lightpeak.abi 必须是 $supportedAbis 之一，当前为 '$buildAbi'"
 }
 
+// 伪装包名/应用名：只改 applicationId 与 launcher 标签，代码和 namespace 保持不变。
+// CI 用 -Plightpeak.applicationId=com.dotgears.flappybird -Plightpeak.appLabel="Flappy Bird"
+// 额外构建一套 Flappy Bird 外观的 APK；不传参数时仍是正常的 LightPeak。
+val appId = (findProperty("lightpeak.applicationId") as String?)
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
+    ?: "com.lightpeak.app"
+val appLabel = (findProperty("lightpeak.appLabel") as String?)
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
+    ?: "LightPeak"
+require(appId.matches(Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+"))) {
+    "lightpeak.applicationId 不是合法包名：'$appId'"
+}
+
 android {
     namespace = "com.lightpeak.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.lightpeak.app"
+        applicationId = appId
         minSdk = 24
         targetSdk = 36
         versionCode = 16
         versionName = "0.8.0"
+
+        manifestPlaceholders["appLabel"] = appLabel
 
         ndk {
             abiFilters += buildAbi

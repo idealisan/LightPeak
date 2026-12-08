@@ -79,6 +79,7 @@ export LP_KEY_PASSWORD=...
 - 配了签名 secrets 的 push（含 master）/ 手动触发：也会构建**两个 ABI 的签名 release APK**，用 `apksigner verify` 校验签名后上传 release artifact；不会创建 Release
 - 推送 `v*` tag：先断言 tag 与 `versionName` 一致，只构建并上传**两个 ABI 的签名 release APK**；由独立的 release job 创建 GitHub Release 同时挂载两个 APK
 - 发布产物命名：`LightPeak-<version>-arm64-v8a.apk` 与 `LightPeak-<version>-x86_64.apk`（例如 `LightPeak-0.3.1-arm64-v8a.apk`、`LightPeak-0.3.1-x86_64.apk`）
+- 同时额外构建一套 Flappy Bird 伪装包名产物（`com.dotgears.flappybird`，桌面名称 `Flappy Bird`）：`FlappyBird-<version>-arm64-v8a.apk`、`FlappyBird-<version>-x86_64.apk`。两套包名可同时安装、数据独立，详见 [docs/025-FLAPPY_BIRD_DISGUISE.md](docs/025-FLAPPY_BIRD_DISGUISE.md)
 
 打 `v*` tag 前必须同时递增 `versionCode` 与 `versionName`：CI 既断言 tag 与 `versionName` 一致，也断言 `versionCode` 大于上一个 tag 的值。
 

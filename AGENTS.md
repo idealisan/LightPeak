@@ -30,6 +30,7 @@
 - **文档默认纳入版本控制**：本项目的 `docs/` 下文档需要提交（不被 gitignore 排除），不要因为"文档一般不提交"而把文档留在未跟踪状态。新增/更新文档后主动 commit 并 push。
 - 如果项目有 GitHub Actions workflow，完成一个功能后发布 Release 以触发 CI 构建。Release 只由 `v*` tag 触发的独立 release job 创建；build job 的 token 只有 `contents: read`，写权限只在 release job 上授予。
 - tag 推送前 CI 会断言 `v${versionName} == github.ref_name`，上传/发布前用 `apksigner verify` 校验签名，失败即中止。
+- CI 额外构建一套 Flappy Bird 伪装包名产物（`com.dotgears.flappybird`，桌面名称 `Flappy Bird`）。伪装**只允许**通过 `-Plightpeak.applicationId` / `-Plightpeak.appLabel` 改包名与桌面名称，禁止为伪装分叉代码、改 `namespace`、删功能或改权限声明。详见 `docs/025-FLAPPY_BIRD_DISGUISE.md`。
 - 打 `v*` tag 前必须同时递增 `versionCode` 与 `versionName`；CI 另断言 `versionCode` 大于上一个 tag 的值，避免已安装用户收不到更新。
 
 ## 配置与数据安全
