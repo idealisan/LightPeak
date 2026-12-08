@@ -65,4 +65,5 @@ FlappyBird-<version>-x86_64.apk
   - 伪装：`package: name='com.dotgears.flappybird'`、`application-label:'Flappy Bird'`。
 - 伪装版 Manifest 中组件仍解析为 `com.lightpeak.app.LightPeakApp` / `com.lightpeak.app.MainActivity`
   （相对类名按 `namespace` 解析），说明只改 applicationId 不会破坏组件声明。
-- CI 的 4 个 APK 产物由下一次 `v*` tag 构建验证。
+- v0.9.0 的 CI 构建通过全部新增步骤，Release 挂载 4 个 APK；下载 `FlappyBird-0.9.0-arm64-v8a.apk`
+  复核：`package: name='com.dotgears.flappybird'`、`application-label:'Flappy Bird'`、V2 签名有效。
