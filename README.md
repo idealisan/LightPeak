@@ -30,6 +30,7 @@ xray-core（预构建 AAR，含 sun-ray 的补丁：geo 资产内存注入 + all
 - 13 种出站协议（vless / vmess / trojan / shadowsocks / socks / http / wireguard / hysteria / masque / freedom / blackhole / dns / loopback），传输层 tcp / ws / grpc / httpupgrade，TLS / REALITY
 - CN / 广告分流、DNS 预设、策略规则、订阅导入、分享链接解析
 - 从剪贴板或二维码导入节点与订阅（扫描使用 ZXing，相机权限仅在首次扫码时申请）；编辑页可把节点分享链接、订阅地址生成二维码分享（最低容错率 L）
+- 端口代理同时支持 SOCKS5 与 HTTP；全局页显示并一键复制本机局域网 IP，便于共享到其它设备
 - 实时流量统计与内核日志面板
 
 ## 构建

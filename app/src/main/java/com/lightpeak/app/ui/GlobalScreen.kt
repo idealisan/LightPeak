@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
@@ -18,9 +19,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.core.content.ContextCompat
 import com.lightpeak.app.vm.MainViewModel
@@ -56,6 +60,8 @@ fun GlobalScreen(
     var showPortDialog by remember { mutableStateOf(false) }
     var showLanAlert by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val localIp = rememberLocalIpv4()
     val haptic = rememberSwitchHaptic()
     val notificationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -153,6 +159,30 @@ fun GlobalScreen(
                 },
                 title = { CupertinoText("代理端口") },
                 caption = { CupertinoText(global.listenPort) },
+            )
+            link(
+                onClick = {
+                    val ip = localIp
+                    if (ip != null) {
+                        clipboard.setText(AnnotatedString(ip))
+                        vm.appendLog("已复制本机 IP：$ip")
+                    } else {
+                        vm.appendLog("未获取到局域网 IP，请检查 Wi-Fi 或以太网连接")
+                    }
+                },
+                title = { CupertinoText("本机 IP") },
+                caption = { CupertinoText(localIp ?: "未连接") },
+                trailingIcon = {},
+            )
+        }
+
+        item {
+            CupertinoText(
+                "代理端口同时支持 SOCKS5 与 HTTP 代理。开启「共享给局域网」后，在其它设备上把代理设为「本机 IP:端口」即可使用；轻点「本机 IP」可复制地址。",
+                modifier = Modifier.padding(horizontal = 36.dp, vertical = 2.dp),
+                style = CupertinoTheme.typography.footnote.copy(
+                    color = CupertinoTheme.colorScheme.secondaryLabel,
+                ),
             )
         }
 
