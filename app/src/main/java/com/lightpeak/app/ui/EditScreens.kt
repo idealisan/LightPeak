@@ -95,6 +95,8 @@ fun ServerEditScreen(
     }
     LaunchedEffect(draft) { onDraftChange(draft) }
     var error by remember(serverId) { mutableStateOf<String?>(null) }
+    var qrShareText by remember(serverId) { mutableStateOf<String?>(null) }
+    var showQrShare by remember(serverId) { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     val haptic = rememberSwitchHaptic()
@@ -279,6 +281,14 @@ fun ServerEditScreen(
             actionRow("复制分享链接") {
                 clipboard.setText(AnnotatedString(vm.shareServer(draft)))
             }
+            actionRow("用二维码分享") {
+                // 与复制按钮生成完全相同的链接；失败时由 shareServer 写日志。
+                val link = vm.shareServer(draft)
+                if (link.isNotEmpty()) {
+                    qrShareText = link
+                    showQrShare = true
+                }
+            }
         }
 
         if (original != null) {
@@ -290,6 +300,13 @@ fun ServerEditScreen(
         }
     }
 
+    QrShareSheet(
+        visible = showQrShare,
+        text = qrShareText.orEmpty(),
+        title = "分享节点二维码",
+        message = "用 LightPeak 扫描二维码导入节点",
+        onDismiss = { showQrShare = false },
+    )
 }
 
 @OptIn(ExperimentalCupertinoApi::class)
@@ -306,6 +323,8 @@ fun SubscriptionEditScreen(
     var name by remember(subscriptionId) { mutableStateOf(original?.name ?: "") }
     var url by remember(subscriptionId) { mutableStateOf(original?.url ?: "") }
     var error by remember(subscriptionId) { mutableStateOf<String?>(null) }
+    var qrShareText by remember(subscriptionId) { mutableStateOf<String?>(null) }
+    var showQrShare by remember(subscriptionId) { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     var testing by remember(subscriptionId) { mutableStateOf(false) }
@@ -338,6 +357,16 @@ fun SubscriptionEditScreen(
         section {
             actionRow("复制订阅地址") {
                 clipboard.setText(AnnotatedString(ExportFormatter.subscriptionUrl(SubscriptionConfig(id = subscriptionId, name = name, url = url))))
+            }
+            actionRow("用二维码分享") {
+                if (url.isBlank()) {
+                    vm.appendLog("订阅地址为空，无法生成二维码")
+                } else {
+                    qrShareText = ExportFormatter.subscriptionUrl(
+                        SubscriptionConfig(id = subscriptionId, name = name, url = url),
+                    )
+                    showQrShare = true
+                }
             }
             if (original != null) {
                 val nodes = config.servers.filter { it.subscriptionId == subscriptionId }
@@ -378,6 +407,14 @@ fun SubscriptionEditScreen(
             }
         }
     }
+
+    QrShareSheet(
+        visible = showQrShare,
+        text = qrShareText.orEmpty(),
+        title = "分享订阅二维码",
+        message = "用 LightPeak 扫描二维码添加订阅",
+        onDismiss = { showQrShare = false },
+    )
 }
 
 @OptIn(ExperimentalCupertinoApi::class)

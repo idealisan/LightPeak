@@ -29,7 +29,7 @@ xray-core（预构建 AAR，含 sun-ray 的补丁：geo 资产内存注入 + all
 - `VpnService` 接管全局流量；本应用通过 `addDisallowedApplication` 绕过隧道，避免回环
 - 13 种出站协议（vless / vmess / trojan / shadowsocks / socks / http / wireguard / hysteria / masque / freedom / blackhole / dns / loopback），传输层 tcp / ws / grpc / httpupgrade，TLS / REALITY
 - CN / 广告分流、DNS 预设、策略规则、订阅导入、分享链接解析
-- 从剪贴板或二维码导入节点与订阅（扫描使用 ZXing，相机权限仅在首次扫码时申请）
+- 从剪贴板或二维码导入节点与订阅（扫描使用 ZXing，相机权限仅在首次扫码时申请）；编辑页可把节点分享链接、订阅地址生成二维码分享（最低容错率 L）
 - 实时流量统计与内核日志面板
 
 ## 构建
